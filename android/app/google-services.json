@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "351249599368",
+    "project_id": "mobprog-group5-finalproj",
+    "storage_bucket": "mobprog-group5-finalproj.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:351249599368:android:02aa2f501fc6c57a70c83d",
+        "android_client_info": {
+          "package_name": "com.example.mobprog_group5_finalproj"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCURJIJigSm-rbpbdqfmbqnJxF94FY8ev0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
