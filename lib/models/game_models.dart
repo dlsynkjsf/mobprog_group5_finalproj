@@ -1,16 +1,12 @@
 import 'dart:math';
 
-/// Letter match type like Wordle
 enum LetterMatch { correct, present, absent }
 
-/// Game core rules & data (no Flutter imports here)
 class GameModel {
   static const int wordLength = 5;
   static const int maxAttempts = 6;
 
-  // fun + normal + nerd + brainrot (all 5 letters)
   static final List<String> _words = [
-    // normal / common
     "APPLE",
     "MANGO",
     "WATER",
@@ -33,7 +29,6 @@ class GameModel {
     "PRINT",
     "CLICK",
     "LOGIC",
-    // cs-ish / nerd
     "LOOPS",
     "INPUT",
     "SWIFT",
@@ -44,7 +39,6 @@ class GameModel {
     "QUERY",
     "CACHE",
     "INDEX",
-    // brainrot / fun
     "SIGMA",
     "GYATT",
     "SKIBI",
@@ -97,13 +91,11 @@ class GameModel {
     currentGuess = currentGuess.substring(0, currentGuess.length - 1);
   }
 
-  /// Evaluate one guess Wordle-style (handles duplicate letters correctly)
   List<LetterMatch> evaluateGuess(String guess) {
     final result =
     List<LetterMatch>.filled(wordLength, LetterMatch.absent);
     final remaining = <String, int>{};
 
-    // First pass: correct positions
     for (int i = 0; i < wordLength; i++) {
       if (guess[i] == targetWord[i]) {
         result[i] = LetterMatch.correct;
@@ -113,7 +105,6 @@ class GameModel {
       }
     }
 
-    // Second pass: present letters
     for (int i = 0; i < wordLength; i++) {
       if (result[i] == LetterMatch.correct) continue;
       final g = guess[i];
@@ -129,7 +120,6 @@ class GameModel {
     return result;
   }
 
-  /// Match for specific tile (row/col)
   LetterMatch? tileMatch(int row, int col) {
     if (row >= guesses.length) return null;
     final guess = guesses[row];
@@ -138,7 +128,6 @@ class GameModel {
     return matches[col];
   }
 
-  /// Update keyboard match state after a guess
   void updateKeyboardState(String guess) {
     final matches = evaluateGuess(guess);
     for (int i = 0; i < wordLength; i++) {
@@ -149,7 +138,6 @@ class GameModel {
       if (prev == null) {
         keyStates[ch] = m;
       } else {
-        // precedence: correct > present > absent
         if (m == LetterMatch.correct ||
             (m == LetterMatch.present &&
                 prev == LetterMatch.absent)) {
@@ -164,7 +152,7 @@ class GameModel {
   }
 }
 
-/// Result of pressing ENTER (submitting a guess)
+
 class SubmitResult {
   final bool invalidLength;
   final bool gameFinished;
@@ -190,7 +178,6 @@ class SubmitResult {
       );
 }
 
-/// Model for app settings
 class SettingsModel {
   bool vibration;
   bool sound;

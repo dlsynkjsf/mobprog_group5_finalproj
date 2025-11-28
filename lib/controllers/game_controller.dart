@@ -1,7 +1,5 @@
 import '../models/game_models.dart';
 
-/// Controller = handles input from the view, updates the GameModel,
-/// and returns results the view can react to.
 class GameController {
   final GameModel model = GameModel();
 
@@ -9,8 +7,6 @@ class GameController {
     model.reset();
   }
 
-  /// Handle a key tap from the on-screen keyboard.
-  /// Returns a SubmitResult ONLY when ENTER is pressed.
   SubmitResult? onKeyTap(String key) {
     if (key == 'ENTER') {
       return _submitGuess();

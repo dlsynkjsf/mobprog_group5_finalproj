@@ -141,8 +141,6 @@ class _GameScreenState extends State<GameScreen>
     );
   }
 
-  // ------- TILE AND KEYBOARD COLORS -------
-
   Color _tileColorForMatch(LetterMatch? match) {
     if (match == null) return Colors.grey.shade900;
 
@@ -156,12 +154,9 @@ class _GameScreenState extends State<GameScreen>
     }
   }
 
-  /// UPDATED as requested:
-  /// - match = null  → light gray
-  /// - absent        → dark gray
   Color _keyColorForMatch(LetterMatch? match) {
     if (match == null) {
-      return Colors.grey.shade600; // light gray
+      return Colors.grey.shade600;
     }
     switch (match) {
       case LetterMatch.correct:
@@ -169,7 +164,7 @@ class _GameScreenState extends State<GameScreen>
       case LetterMatch.present:
         return Colors.orange;
       case LetterMatch.absent:
-        return Colors.grey.shade800; // dark gray
+        return Colors.grey.shade800;
     }
   }
 
@@ -206,7 +201,6 @@ class _GameScreenState extends State<GameScreen>
           ),
           const SizedBox(height: 12),
 
-          // ---------- BOARD ----------
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -255,8 +249,6 @@ class _GameScreenState extends State<GameScreen>
       ),
     );
   }
-
-  // ---------- TILE WITH FLIP ANIMATION ----------
 
   Widget _buildTile({
     required int row,
@@ -318,8 +310,6 @@ class _GameScreenState extends State<GameScreen>
       ),
     );
   }
-
-  // ---------- KEYBOARD ----------
 
   Widget _buildKeyboard(GameModel model) {
     const row1 = "QWERTYUIOP";
