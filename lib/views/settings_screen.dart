@@ -4,7 +4,7 @@ import '../models/game_models.dart';
 class SettingsScreen extends StatefulWidget {
   final SettingsModel settings;
 
-  const SettingsScreen({Key? key, required this.settings}) : super(key: key);
+  const SettingsScreen({super.key, required this.settings});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -24,10 +24,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _save() {
     Navigator.pop(
       context,
-      widget.settings.copyWith(
-        vibration: _vibration,
-        sound: _sound,
-      ),
+      widget.settings.copyWith(vibration: _vibration, sound: _sound),
     );
   }
 

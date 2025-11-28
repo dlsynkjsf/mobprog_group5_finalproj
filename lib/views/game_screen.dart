@@ -1,15 +1,18 @@
 import 'dart:math';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../controllers/game_controller.dart';
 import '../models/game_models.dart';
+import '../models/user_progress.dart';
+import '../services/user_progress_service.dart';
 
 class GameScreen extends StatefulWidget {
   final SettingsModel settings;
 
-  const GameScreen({Key? key, required this.settings}) : super(key: key);
+  const GameScreen({super.key, required this.settings});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -18,6 +21,7 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen>
     with SingleTickerProviderStateMixin {
   final GameController _controller = GameController();
+  final UserProgressService _progressService = UserProgressService();
 
   bool _dialogShown = false;
 
@@ -52,6 +56,7 @@ class _GameScreenState extends State<GameScreen>
 
   Future<void> _handleKeyTap(String key) async {
     await _haptic();
+    if (!mounted) return;
 
     final result = _controller.onKeyTap(key);
 
@@ -75,7 +80,32 @@ class _GameScreenState extends State<GameScreen>
 
     if (result.gameFinished && !_dialogShown) {
       _dialogShown = true;
+      if (result.won) {
+        await _awardDiscoveryXp();
+      }
+      if (!mounted) return;
       _showEndDialog(result.won);
+    }
+  }
+
+  Future<void> _awardDiscoveryXp() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    try {
+      await _progressService.recordSuccessfulDiscovery(uid);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gained ${LevelingSystem.xpPerDiscovery} XP!'),
+          duration: const Duration(milliseconds: 900),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not update XP: $e')));
     }
   }
 
@@ -122,7 +152,6 @@ class _GameScreenState extends State<GameScreen>
       case LetterMatch.present:
         return Colors.orange;
       case LetterMatch.absent:
-      default:
         return Colors.grey;
     }
   }
@@ -140,7 +169,6 @@ class _GameScreenState extends State<GameScreen>
       case LetterMatch.present:
         return Colors.orange;
       case LetterMatch.absent:
-      default:
         return Colors.grey.shade800; // dark gray
     }
   }
@@ -205,8 +233,7 @@ class _GameScreenState extends State<GameScreen>
                   return AnimatedBuilder(
                     animation: _shakeAnimation,
                     builder: (context, child) {
-                      final offsetX =
-                          sin(_shakeAnimation.value * pi * 4) * 8;
+                      final offsetX = sin(_shakeAnimation.value * pi * 4) * 8;
                       return Transform.translate(
                         offset: Offset(offsetX, 0),
                         child: child,
@@ -239,8 +266,9 @@ class _GameScreenState extends State<GameScreen>
   }) {
     final bool hasGuessChar = col < guess.length;
     final String char = hasGuessChar ? guess[col] : '';
-    final LetterMatch? match =
-    row < model.guesses.length ? model.tileMatch(row, col) : null;
+    final LetterMatch? match = row < model.guesses.length
+        ? model.tileMatch(row, col)
+        : null;
 
     final Color bgColor = _tileColorForMatch(match);
     final tileKey = ValueKey('$row-$col-$char-$match');
@@ -248,9 +276,10 @@ class _GameScreenState extends State<GameScreen>
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
       transitionBuilder: (child, animation) {
-        final rotateAnim = Tween<double>(begin: pi / 2, end: 0).animate(
-          CurvedAnimation(parent: animation, curve: Curves.easeOut),
-        );
+        final rotateAnim = Tween<double>(
+          begin: pi / 2,
+          end: 0,
+        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
 
         return AnimatedBuilder(
           animation: rotateAnim,
@@ -276,10 +305,7 @@ class _GameScreenState extends State<GameScreen>
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(
-            color: Colors.grey.shade700,
-            width: 1,
-          ),
+          border: Border.all(color: Colors.grey.shade700, width: 1),
         ),
         child: Text(
           char,
@@ -316,11 +342,11 @@ class _GameScreenState extends State<GameScreen>
       child: Row(
         children: keys.map((k) {
           final bool special = k == "ENTER" || k == "DEL";
-          final LetterMatch? match =
-          special ? null : model.keyMatch(k);
+          final LetterMatch? match = special ? null : model.keyMatch(k);
 
-          final Color bgColor =
-          special ? Colors.grey.shade700 : _keyColorForMatch(match);
+          final Color bgColor = special
+              ? Colors.grey.shade700
+              : _keyColorForMatch(match);
 
           return Expanded(
             flex: special ? 2 : 1,
