@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../controllers/game_controller.dart';
 import '../models/game_models.dart';
@@ -68,9 +69,12 @@ class _GameScreenState extends State<GameScreen>
     if (result.invalidLength) {
       _shakeController.forward(from: 0);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Word must be 5 letters.'),
-          duration: Duration(milliseconds: 900),
+        SnackBar(
+          content: const Text('Word must be 5 letters.'),
+          duration: const Duration(milliseconds: 900),
+          backgroundColor: Colors.orange.shade700,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
       return;
@@ -97,15 +101,23 @@ class _GameScreenState extends State<GameScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gained ${LevelingSystem.xpPerDiscovery} XP!'),
-          duration: const Duration(milliseconds: 900),
+          content: Text('🎉 Gained ${LevelingSystem.xpPerDiscovery} XP!'),
+          duration: const Duration(milliseconds: 1500),
+          backgroundColor: const Color(0xFF4CAF50),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Could not update XP: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not update XP: $e'),
+          backgroundColor: Colors.red.shade400,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
     }
   }
 
@@ -116,8 +128,23 @@ class _GameScreenState extends State<GameScreen>
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        title: Text(won ? "You Won! 🎉" : "You Lost 😭"),
-        content: Text("The word was: ${model.targetWord}"),
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          won ? "You Won! 🎉" : "Game Over",
+          style: GoogleFonts.paytoneOne(
+            color: const Color(0xFF2C3E50),
+            fontSize: 24,
+          ),
+        ),
+        content: Text(
+          "The word was: ${model.targetWord.toUpperCase()}",
+          style: TextStyle(
+            color: Colors.grey.shade700,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () {
@@ -127,13 +154,22 @@ class _GameScreenState extends State<GameScreen>
                 _controller.newGame();
               });
             },
-            child: const Text("Play Again"),
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFF4CAF50),
+            ),
+            child: Text(
+              "Play Again",
+              style: GoogleFonts.paytoneOne(fontSize: 14),
+            ),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               Navigator.pop(context);
             },
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.grey.shade600,
+            ),
             child: const Text("Back to Home"),
           ),
         ],
@@ -142,29 +178,29 @@ class _GameScreenState extends State<GameScreen>
   }
 
   Color _tileColorForMatch(LetterMatch? match) {
-    if (match == null) return Colors.grey.shade900;
+    if (match == null) return Colors.white;
 
     switch (match) {
       case LetterMatch.correct:
-        return Colors.green;
+        return const Color(0xFF4CAF50);
       case LetterMatch.present:
-        return Colors.orange;
+        return const Color(0xFFFFB300);
       case LetterMatch.absent:
-        return Colors.grey;
+        return Colors.grey.shade400;
     }
   }
 
   Color _keyColorForMatch(LetterMatch? match) {
     if (match == null) {
-      return Colors.grey.shade600;
+      return Colors.grey.shade300;
     }
     switch (match) {
       case LetterMatch.correct:
-        return Colors.green;
+        return const Color(0xFF4CAF50);
       case LetterMatch.present:
-        return Colors.orange;
+        return const Color(0xFFFFB300);
       case LetterMatch.absent:
-        return Colors.grey.shade800;
+        return Colors.grey.shade500;
     }
   }
 
@@ -174,15 +210,26 @@ class _GameScreenState extends State<GameScreen>
     final currentRowIndex = model.guesses.length;
 
     return Scaffold(
+      backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
-        title: const Text("Game"),
+        backgroundColor: Colors.grey.shade100,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF2C3E50)),
           onPressed: () => Navigator.pop(context),
         ),
+        title: Text(
+          "TermGuessr",
+          style: GoogleFonts.paytoneOne(
+            fontSize: 24,
+            color: const Color(0xFF2C3E50),
+            letterSpacing: 1,
+          ),
+        ),
+        centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh_rounded, color: Color(0xFF2C3E50)),
             onPressed: () {
               setState(() {
                 _dialogShown = false;
@@ -190,17 +237,14 @@ class _GameScreenState extends State<GameScreen>
               });
             },
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: Column(
         children: [
-          const SizedBox(height: 16),
-          const Text(
-            "Guess the 5-letter word",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 24),
 
+          // Game Board
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -242,9 +286,10 @@ class _GameScreenState extends State<GameScreen>
             ),
           ),
 
+          // Keyboard
           _buildKeyboard(model),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
         ],
       ),
     );
@@ -290,21 +335,33 @@ class _GameScreenState extends State<GameScreen>
       },
       child: Container(
         key: tileKey,
-        margin: const EdgeInsets.all(4),
-        width: 50,
-        height: 50,
+        margin: const EdgeInsets.all(3),
+        width: 62,
+        height: 62,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Colors.grey.shade700, width: 1),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: char.isEmpty ? Colors.grey.shade400 : Colors.transparent,
+            width: 2,
+          ),
+          boxShadow: match != null
+              ? [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ]
+              : [],
         ),
         child: Text(
-          char,
-          style: const TextStyle(
-            fontSize: 22,
+          char.toUpperCase(),
+          style: TextStyle(
+            fontSize: 32,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: match == null ? const Color(0xFF2C3E50) : Colors.white,
           ),
         ),
       ),
@@ -316,54 +373,59 @@ class _GameScreenState extends State<GameScreen>
     const row2 = "ASDFGHJKL";
     const row3 = "ZXCVBNM";
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _keyRow(row1.split(''), model),
-        _keyRow(row2.split(''), model),
-        _keyRow(['ENTER', ...row3.split(''), 'DEL'], model),
-      ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _keyRow(row1.split(''), model),
+          _keyRow(row2.split(''), model),
+          _keyRow(['ENTER', ...row3.split(''), 'DEL'], model),
+        ],
+      ),
     );
   }
 
   Widget _keyRow(List<String> keys, GameModel model) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: keys.map((k) {
           final bool special = k == "ENTER" || k == "DEL";
           final LetterMatch? match = special ? null : model.keyMatch(k);
 
           final Color bgColor = special
-              ? Colors.grey.shade700
+              ? Colors.grey.shade400
               : _keyColorForMatch(match);
 
-          return Expanded(
-            flex: special ? 2 : 1,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: SizedBox(
-                height: 60,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: bgColor,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2.5),
+            child: SizedBox(
+              width: special ? 60 : 35,
+              height: 58,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: bgColor,
+                  foregroundColor: match == null ? const Color(0xFF2C3E50) : Colors.white,
+                  elevation: 3,
+                  shadowColor: Colors.black.withValues(alpha: 0.2),
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
                   ),
-                  onPressed: () => _handleKeyTap(k),
-                  child: Center(
-                    child: Text(
-                      k == "DEL" ? "⌫" : k,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 1,
-                      textAlign: TextAlign.center,
+                ),
+                onPressed: () => _handleKeyTap(k),
+                child: Center(
+                  child: Text(
+                    k == "DEL" ? "⌫" : k,
+                    style: TextStyle(
+                      fontSize: special ? 13 : 16,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
                     ),
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ),

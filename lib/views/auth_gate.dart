@@ -16,8 +16,14 @@ class AuthGate extends StatelessWidget {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          return Scaffold(
+            backgroundColor: Colors.grey.shade100,
+            body: const Center(
+              child: CircularProgressIndicator(
+                color: Color(0xFF4CAF50),
+                strokeWidth: 3,
+              ),
+            ),
           );
         }
 
