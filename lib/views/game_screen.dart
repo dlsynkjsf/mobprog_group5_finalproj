@@ -388,7 +388,7 @@ class _GameScreenState extends State<GameScreen>
 
   Widget _keyRow(List<String> keys, GameModel model) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: keys.map((k) {
@@ -399,33 +399,35 @@ class _GameScreenState extends State<GameScreen>
               ? Colors.grey.shade400
               : _keyColorForMatch(match);
 
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2.5),
-            child: SizedBox(
-              width: special ? 60 : 35,
-              height: 58,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: bgColor,
-                  foregroundColor: match == null ? const Color(0xFF2C3E50) : Colors.white,
-                  elevation: 3,
-                  shadowColor: Colors.black.withValues(alpha: 0.2),
-                  padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                ),
-                onPressed: () => _handleKeyTap(k),
-                child: Center(
-                  child: Text(
-                    k == "DEL" ? "⌫" : k,
-                    style: TextStyle(
-                      fontSize: special ? 13 : 16,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.5,
+          return Expanded(
+            flex: special ? 2 : 1,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1.5),
+              child: SizedBox(
+                height: 54,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: bgColor,
+                    foregroundColor: match == null ? const Color(0xFF2C3E50) : Colors.white,
+                    elevation: 3,
+                    shadowColor: Colors.black.withValues(alpha: 0.2),
+                    padding: EdgeInsets.zero,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
                     ),
-                    maxLines: 1,
-                    textAlign: TextAlign.center,
+                  ),
+                  onPressed: () => _handleKeyTap(k),
+                  child: Center(
+                    child: Text(
+                      k == "DEL" ? "⌫" : k,
+                      style: TextStyle(
+                        fontSize: special ? 12 : 14,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ),
